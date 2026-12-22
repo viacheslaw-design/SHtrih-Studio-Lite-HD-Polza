@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090a12">
-  <meta name="description" content="ШТРИХ Studio Lite HD — локальный растровый редактор для браузера: слои, кисти, маски, ретушь, проекты и экспериментальная интеграция Polza.ai.">
+  <meta name="description" content="ШТРИХ Studio Lite HD 1.5.3 Beta — локальный растровый редактор для браузера: 5 режимов холста, слои, кисти, маски, ретушь, проекты и экспериментальная интеграция Polza.ai.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ШТРИХ Studio Lite HD · Polza Edition">
-  <meta property="og:description" content="Локальный растровый редактор в браузере. До 16 слоёв, точная ретушь, инструменты рисования и AI-сценарии Polza.ai.">
+  <meta property="og:description" content="Локальный растровый редактор в браузере. Версия 1.5.3 Beta: 5 режимов холста с предпросмотром, до 16 слоёв, ретушь и AI-сценарии Polza.ai.">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:url" content="https://viacheslaw-design.github.io/SHtrih-Studio-Lite-HD-Polza/">
   <link rel="canonical" href="https://viacheslaw-design.github.io/SHtrih-Studio-Lite-HD-Polza/">
@@ -321,6 +321,42 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
+    /* Canvas controls and release notes, v1.5.3. */
+    .canvas-section { padding: 12px 0 66px; }
+    .canvas-panel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 32px; margin-top: 30px; padding: clamp(20px, 4vw, 40px); border: 1px solid rgba(182,161,255,.18); border-radius: 24px; background: linear-gradient(140deg, rgba(25,26,44,.94), rgba(13,15,25,.96)); }
+    .canvas-panel h3, .update-panel h3 { margin: 0 0 12px; font-size: 16px; letter-spacing: -.02em; }
+    .canvas-modes ol { display: grid; gap: 0; list-style: none; margin: 0; padding: 0; }
+    .canvas-modes li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .canvas-modes li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .canvas-mode-number { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid rgba(182,161,255,.20); border-radius: 10px; background: rgba(154,124,255,.09); color: var(--purple-bright); font-size: 11px; font-weight: 800; }
+    .canvas-panel strong { display: block; font-size: 13px; color: #e7e3f7; }
+    .canvas-panel p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .canvas-explain { min-width: 0; }
+    .canvas-examples { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 18px; }
+    .canvas-examples figure { margin: 0; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(9,10,18,.5); }
+    .canvas-examples figure > svg { display: block; width: 100%; height: auto; }
+    .canvas-examples figcaption { margin-top: 8px; }
+    .canvas-examples figcaption span { display: block; color: var(--muted); font-size: 11px; }
+    .canvas-panel .canvas-example-note { margin-top: 8px; font-size: 10px; }
+    .canvas-detail { display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 14px; align-items: center; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--line); }
+    .anchor-demo { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
+    .anchor-demo span { display: grid; place-items: center; height: 21px; border-radius: 4px; border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+    .anchor-demo .anchor-active { color: var(--purple-bright); border-color: rgba(182,161,255,.5); background: rgba(154,124,255,.18); }
+    .preview-symbol { display: grid; place-items: center; width: 70px; height: 48px; border: 1px solid var(--line); border-radius: 10px; color: var(--purple-bright); }
+    .preview-symbol svg { width: 36px; height: 36px; }
+    .canvas-tip, .update-panel { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: rgba(18,20,33,.75); color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .canvas-tip { margin: 16px 0 0; }
+    .canvas-tip strong, .update-panel h3 { color: #e7e3f7; }
+    .update-panel { margin-top: 20px; }
+    .update-panel ol { margin: 0; padding-left: 21px; }
+    .update-panel li + li { margin-top: 6px; }
+    .update-panel p { margin: 10px 0 0; font-size: 12px; }
+    .release-checksum { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 11px; }
+    .release-checksum summary { cursor: pointer; color: #d4caff; font-weight: 600; }
+    .release-checksum p { overflow-wrap: anywhere; margin: 8px 0 0; }
+    @media (max-width: 980px) { .nav-links { gap: 16px; } }
+    @media (max-width: 760px) { .canvas-panel { grid-template-columns: minmax(0,1fr); gap: 24px; } .canvas-section { padding-bottom: 48px; } }
+    @media (max-width: 400px) { .canvas-examples { gap: 8px; } .canvas-examples figure { padding: 7px; } }
   </style>
 </head>
 <body>
@@ -332,6 +368,7 @@
       </a>
       <nav class="nav-links" aria-label="Главная навигация">
         <a href="#features">Возможности</a>
+        <a href="#canvas">Холст</a>
         <a href="#workflow">AI-инструменты</a>
         <a href="#install">Установка</a>
       </nav>
@@ -346,11 +383,11 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> Polza Edition · 1.5.2 Beta</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Polza Edition · 1.5.3 Beta</div>
           <h1>Твоя идея.<br><span class="gradient-text">Твой штрих.</span><br>Твой холст.</h1>
-          <p class="hero-lead">Локальный растровый редактор для браузера. Рисуйте, собирайте композиции из слоёв, работайте с масками и фотографиями — без отдельной программы и обязательного сервера.</p>
+          <p class="hero-lead">Локальный растровый редактор для браузера. Рисуйте, собирайте композиции из слоёв, меняйте формат холста с предпросмотром, работайте с масками и фотографиями — без отдельной программы и обязательного сервера.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases/download/v1.5.2/SHtrih-Studio-Lite-HD-Polza-v1.5.2-GitHub.zip" aria-label="Скачать ZIP приложения ШТРИХ Studio Lite HD v1.5.2">
+            <a class="button button-primary" href="https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases/download/v1.5.3/SHtrih-Studio-Lite-HD-Polza-v1.5.3-Beta.zip" aria-label="Скачать ZIP приложения ШТРИХ Studio Lite HD v1.5.3">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
               Скачать приложение
             </a>
@@ -366,7 +403,7 @@
 
         <div class="workspace-wrap" aria-label="Иллюстрация рабочего пространства редактора">
           <div class="workspace-glow"></div>
-          <div class="float-chip two"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg> Точная работа с деталями</div>
+          <div class="float-chip two"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg> 5 режимов холста</div>
           <div class="workspace">
             <div class="window-bar">
               <div class="window-dots"><i></i><i></i><i></i></div>
@@ -431,7 +468,7 @@
       <div class="container">
         <div class="section-kicker">Инструменты для идеи</div>
         <h2 class="section-title">Всё важное — <span class="gradient-text">под рукой.</span></h2>
-        <p class="section-lead">Компактное рабочее пространство для растровых задач: от быстрых правок фотографии до многослойной композиции и подготовки изображения к AI-обработке. В Polza Edition — 16 рабочих слоёв, Nano Banana 3, компактная AI-панель, вход OAuth и контроль расходов.</p>
+        <p class="section-lead">Компактное рабочее пространство для растровых задач: от быстрых правок фотографии до многослойной композиции и подготовки изображения к AI-обработке. В Polza Edition — 5 режимов изменения холста, 16 рабочих слоёв, Nano Banana 3, компактная AI-панель, вход OAuth и контроль расходов.</p>
         <div class="feature-grid">
           <article class="feature-card">
             <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/></svg></div>
@@ -466,10 +503,56 @@
           <article class="feature-card">
             <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="m15 16 2 2 4-5"/></svg></div>
             <h3>Проекты и экспорт</h3>
-            <p>Импорт и экспорт PNG, JPEG и статического WebP. Сохранение редактируемых проектов и локальный черновик.</p>
+            <p>Импорт PNG, JPEG и статического WebP; экспорт PNG, JPEG и WebP при поддержке сохранения пикселей без потерь. Редактируемые проекты и локальный черновик.</p>
             <span class="feature-tag">Файлы · проекты · черновик</span>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="canvas-section" id="canvas" aria-labelledby="canvas-title">
+      <div class="container">
+        <div class="section-kicker">Новое в 1.5.3 Beta</div>
+        <h2 class="section-title" id="canvas-title">Холст под задачу.<br><span class="gradient-text">Не наоборот.</span></h2>
+        <p class="section-lead">Меняйте размеры рабочего холста до 4096 × 4096 px и заранее проверяйте композицию. Исходные растры при смене режима сохраняются; масштаб и положение слоёв зависят от выбранного способа размещения.</p>
+        <div class="canvas-panel">
+          <div class="canvas-modes">
+            <h3>Пять режимов размещения</h3>
+            <ol>
+              <li><span class="canvas-mode-number" aria-hidden="true">01</span><div><strong>Вписать активное фото целиком</strong><p>Фотография помещается в новый холст с сохранением пропорций. Возможны прозрачные поля.</p></div></li>
+              <li><span class="canvas-mode-number" aria-hidden="true">02</span><div><strong>Заполнить холст активным фото</strong><p>Фото покрывает холст своим геометрическим прямоугольником; края могут выйти за границы. Собственная прозрачность растра сохраняется.</p></div></li>
+              <li><span class="canvas-mode-number" aria-hidden="true">03</span><div><strong>Сохранить масштаб и выбрать привязку</strong><p>Меняйте рамку без масштабирования слоёв. Девять точек привязки задают направление изменения.</p></div></li>
+              <li><span class="canvas-mode-number" aria-hidden="true">04</span><div><strong>Сохранить масштаб и центрировать содержимое</strong><p>Видимая композиция центрируется; масштаб слоёв остаётся прежним.</p></div></li>
+              <li><span class="canvas-mode-number" aria-hidden="true">05</span><div><strong>Вписать всю прежнюю композицию</strong><p>Старый холст вместе с его полями пропорционально вписывается в новый, сохраняя взаимное расположение слоёв.</p></div></li>
+            </ol>
+          </div>
+          <div class="canvas-explain">
+            <h3>Вписать или заполнить?</h3>
+            <p>Один размер холста — два разных результата.</p>
+            <div class="canvas-examples">
+              <figure>
+                <svg viewBox="0 0 144 144" role="img" aria-label="Вся широкая фотография внутри квадратного холста, с прозрачными полями сверху и снизу">
+                  <defs><pattern id="canvas-checker" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#303344"/><path d="M0 0h8v8H0zM8 8h8v8H8z" fill="#45495b"/></pattern></defs>
+                  <rect x="1" y="1" width="142" height="142" fill="url(#canvas-checker)" rx="3"/>
+                  <svg x="1" y="19" width="142" height="106" viewBox="0 0 160 120" preserveAspectRatio="none"><rect width="160" height="120" fill="#8ab9cf"/><circle cx="116" cy="32" r="14" fill="#f6d699"/><path d="M0 100 42 46l45 42 30-32 43 42v22H0z" fill="#567c86"/><path d="M0 120V100l32-18 48 26 28-15 52 20v7z" fill="#375764"/></svg>
+                  <rect x="1" y="1" width="142" height="142" fill="none" stroke="#77798c" rx="3"/>
+                </svg>
+                <figcaption><strong>Вписать</strong><span>Фото целиком</span></figcaption>
+              </figure>
+              <figure>
+                <svg viewBox="0 0 144 144" role="img" aria-label="Широкая фотография заполняет квадратный холст, боковые края обрезаны">
+                  <svg x="1" y="1" width="142" height="142" viewBox="20 0 120 120" preserveAspectRatio="none" overflow="hidden"><rect width="160" height="120" fill="#8ab9cf"/><circle cx="116" cy="32" r="14" fill="#f6d699"/><path d="M0 100 42 46l45 42 30-32 43 42v22H0z" fill="#567c86"/><path d="M0 120V100l32-18 48 26 28-15 52 20v7z" fill="#375764"/></svg>
+                  <rect x="1" y="1" width="142" height="142" fill="none" stroke="#77798c" rx="3"/>
+                </svg>
+                <figcaption><strong>Заполнить</strong><span>Возможна обрезка краёв</span></figcaption>
+              </figure>
+            </div>
+            <p class="canvas-example-note">Схематичная иллюстрация двух режимов, не снимок редактора.</p>
+            <div class="canvas-detail"><div class="anchor-demo" aria-hidden="true"><span>↖</span><span>↑</span><span>↗</span><span>←</span><span class="anchor-active">●</span><span>→</span><span>↙</span><span>↓</span><span>↘</span></div><div><strong>9 точек привязки</strong><p>Выберите, где останется прежняя рамка при изменении размера.</p></div></div>
+            <div class="canvas-detail"><div class="preview-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="8" height="14" rx="1.5"/><rect x="14" y="5" width="8" height="14" rx="1.5"/><path d="M10 12h4"/></svg></div><div><strong>Предпросмотр «До/После»</strong><p>Сравните размещение слоёв до применения. При выходе видимого растра за холст редактор предупреждает об обрезке и при изменении размера, и при экспорте.</p></div></div>
+          </div>
+        </div>
+        <p class="canvas-tip"><strong>Для обычной фотографии:</strong> откройте «Холст», введите нужные размеры и выберите «Вписать активное фото целиком». Этот режим выбирается автоматически для одного подходящего видимого слоя без замка и маски. Подгонка активного фото не меняет другие слои. Защита замков и масок сохранена; предупреждение учитывает геометрические границы растра, включая прозрачные поля.</p>
       </div>
     </section>
 
@@ -490,12 +573,12 @@
             <p>Интеграция Nano Banana 3 через Polza.ai запускается только пользователем. Подготовка входов происходит локально, а результат можно просмотреть и вручную применить в проекте.</p>
             <ul class="check-list">
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>16 сценариев на основе инструкций модели: создание, эскиз, ретушь, объединение, удаление объектов, расширение кадра, восстановление фото, перенос стиля и другие.</span></li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>14 пропорций + «Авто». До 14 входов; 1K, 2K, 4K, 8K и PNG/JPEG активируются по каталогу Polza. Неподтверждённые пропорции передаются текстом.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>14 пропорций + «Авто». До 14 AI-входов суммарно (локальный предел; фактический зависит от модели). 1K, 2K, 4K, 8K и PNG/JPEG активируются по каталогу Polza. Неподтверждённые пропорции передаются текстом.</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>AI-оригиналы сохраняются отдельно в полученном разрешении; редактируемая копия ограничена 4096 px. Есть проверка баланса и восстановление генерации по ID.</span></li>
             </ul>
             <div class="privacy-band">
               <div class="privacy-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="M9 12h6"/></svg></div>
-              <div><strong>Локальная работа по умолчанию</strong><p>Обычное редактирование, проекты и экспорт работают локально. При запуске AI выбранные данные задачи могут передаваться Polza.ai. *Лимит референсов, разрешение и нативная прозрачность зависят от API модели. Версия 1.5.2 проходит публичное тестирование; доступность функций зависит от API Polza.</p></div>
+              <div><strong>Локальная работа по умолчанию</strong><p>Обычное редактирование, проекты и экспорт работают локально. При запуске AI выбранные данные задачи могут передаваться Polza.ai. *Лимит референсов, разрешение и нативная прозрачность зависят от API модели. Версия 1.5.3 — предварительная сборка для публичного тестирования; доступность AI-функций зависит от API Polza.</p></div>
             </div>
           </div>
         </div>
@@ -520,7 +603,7 @@
             <li><span class="connect-number" aria-hidden="true">02</span><div><h3>Войдите через Polza.ai</h3><p>Пополните баланс, раскройте строку Polza.ai в AI-панели и нажмите «Войти через Polza.ai».</p></div></li>
             <li><span class="connect-number" aria-hidden="true">03</span><div><h3>Подтвердите бюджет</h3><p>Выберите организацию и лимит расходов (по умолчанию 100 ₽ в день). Сверьте баланс и настройки модели в редакторе.</p></div></li>
           </ol>
-          <p class="connect-note"><strong>Уже есть аккаунт?</strong> Повторная регистрация не нужна. Войдите через Polza.ai или введите существующий ключ вручную. При установке отдельной редакции потребуется повторное подключение; OAuth в 1.5.2 требует проверки в вашем браузере. Условия доступа, тарифы и расходование баланса определяет Polza.ai. Не публикуйте API-ключ в открытом доступе.</p>
+          <p class="connect-note"><strong>Уже есть аккаунт?</strong> Повторная регистрация не нужна. Войдите через Polza.ai или введите существующий ключ вручную. При установке отдельной редакции потребуется повторное подключение; OAuth в 1.5.3 требует проверки в вашем браузере. Условия доступа, тарифы и расходование баланса определяет Polza.ai. Не публикуйте API-ключ в открытом доступе.</p>
         </section>
       </div>
     </section>
@@ -535,10 +618,20 @@
           <p class="section-lead">ШТРИХ Studio Lite HD распространяется как распаковываемое браузерное расширение. Один раз добавьте папку в браузер — и открывайте редактор с панели расширений.</p>
         </div>
         <div class="install-grid">
-          <article class="install-step"><h3>Скачайте архив</h3><p>Нажмите «Скачать приложение», загрузите ZIP версии 1.5.2 и распакуйте в отдельную постоянную папку, не заменяя редакцию Chat01.</p></article>
+          <article class="install-step"><h3>Скачайте архив</h3><p>Нажмите «Скачать приложение», загрузите ZIP версии 1.5.3 Beta и распакуйте в отдельную постоянную папку, не заменяя редакцию Chat01. Если Polza Edition уже установлена, следуйте инструкции обновления ниже.</p></article>
           <article class="install-step"><h3>Откройте расширения</h3><p>Перейдите на страницу расширений вашего браузера: Chrome, Brave или Microsoft Edge.</p></article>
           <article class="install-step"><h3>Включите режим разработчика</h3><p>Активируйте Developer mode и нажмите «Загрузить распакованное» / Load unpacked.</p></article>
           <article class="install-step"><h3>Выберите папку</h3><p>Укажите распакованную папку, внутри которой находится файл <code>manifest.json</code>. Нажмите значок ШТРИХ.</p></article>
+        </div>
+        <div class="update-panel" id="update">
+          <h3>Как обновить Polza Edition с 1.5.2 до 1.5.3</h3>
+          <ol>
+            <li>Скачайте свои проекты и AI-оригиналы. Сделайте резервную копию папки установленного расширения.</li>
+            <li>Закройте вкладки редактора. Распакуйте новый ZIP и замените файлы в прежней папке расширения, без дополнительной вложенности. Файл <code>manifest.json</code> должен остаться на прежнем месте.</li>
+            <li>Откройте страницу расширений, нажмите «Обновить» или перезагрузите расширение. Запустите ШТРИХ и проверьте версию 1.5.3.</li>
+            <li>Откройте сохранённый проект и проверьте черновик. При необходимости снова подключите Polza.ai и проверьте лимит расходов.</li>
+          </ol>
+          <p>При сохранении прежнего ID черновик обычно остаётся доступен, но это не заменяет резервную копию. При установке в другую папку возможен новый ID: черновики не переносятся автоматически. Не удаляйте старую сборку до проверки новой.</p>
         </div>
         <p class="install-ai-note">Для настройки размера текста и кнопок откройте «Интерфейс» в верхней панели редактора. Выбранный масштаб запоминается автоматически.</p>
         <p class="install-ai-note">Хотите использовать AI после установки? <a href="#connect-ai">Подключите Polza.ai →</a></p>
@@ -558,19 +651,24 @@
       <div class="container">
         <div class="release-card">
           <div class="release-copy">
-            <div class="release-label">Обновление <span>v1.5.2</span></div>
-            <h2>Попробуй ШТРИХ Studio.</h2>
-            <p>Версия 1.5.2 Polza Edition: отдельная редакция с компактной AI-панелью. Бюджет в одной строке, основное действие с результатом и скачивание оригинала — на виду; остальные настройки доступны по раскрытию. 16 слоёв, 16 AI-сценариев и до 14 AI-входов по каталогу Polza. Предварительная сборка.</p>
+            <div class="release-label">Обновление <span>v1.5.3 Beta</span></div>
+            <h2>Новый холст. Больше контроля.</h2>
+            <p>Версия 1.5.3 Polza Edition: пять режимов холста, девять точек привязки, предпросмотр «До/После» и предупреждения об обрезке. Кнопки «Вписать» и «Заполнить» в трансформации слоя. Сохранены 16 слоёв, компактная AI-панель и форматы проектов. По отчёту сборки: 58/58 Node.js-тестов и 21/21 изолированных браузерных тестов; реальная установка MV3 и платная AI-генерация ещё требуют приёмки.</p>
           </div>
           <div class="release-actions">
-            <a class="button button-primary" href="https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases/download/v1.5.2/SHtrih-Studio-Lite-HD-Polza-v1.5.2-GitHub.zip" aria-label="Скачать ZIP приложения ШТРИХ Studio Lite HD v1.5.2">
+            <a class="button button-primary" href="https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases/download/v1.5.3/SHtrih-Studio-Lite-HD-Polza-v1.5.3-Beta.zip" aria-label="Скачать ZIP приложения ШТРИХ Studio Lite HD v1.5.3">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
               Скачать приложение
             </a>
             <a class="button button-secondary" href="https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza" target="_blank" rel="noopener">Открыть GitHub</a>
-            <small>ZIP · версия 1.5.2</small>
+            <small>ZIP · версия 1.5.3 Beta · 221 КиБ</small>
           </div>
         </div>
+        <details class="release-checksum">
+          <summary>Контрольная сумма ZIP (SHA-256)</summary>
+          <p><code>d4b2a0f9696603d9d57c14759f4c53c3cbe3436e5f58b04ad7e57e05e49aa2fc</code></p>
+          <p>Сверяйте с архивом SHtrih-Studio-Lite-HD-Polza-v1.5.3-Beta.zip.</p>
+        </details>
       </div>
     </section>
   </main>
@@ -578,7 +676,7 @@
   <footer class="footer">
     <div class="container footer-inner">
             <div class="footer-brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGYktHRAAAAAAAAPlDu38AAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAHdElNRQfqDA8QGxhA5J+vAAAIpklEQVRYw6WXbXBcZRXHf8+9d3eTzdvuJk2Tbdq0IS3VgRRKodVieVERGaHIiCgfZGDAYQBlGDt+0ZEREF9mUMcZX2aK8klAcEYHQREK+IJotAikA5S0aUvz0jabZHeT3c3u3ud5jh/u3ZekfuNJ7tzn7t17zzn//zn/cxaa1qv7fESE5+6Z43s3HGD3lruBdj7I2jxwNbfueZIHb3gfEeGRmwor7qva5sC9eTpbOnnkle/zlT1fW/PG1Os7M8XMSNmvJK1YZRGsCCKCFYsVCQ+LtU372hmLiIjrxLKdLf1jwz0fG338v/dmbrrwZxQr89z/+3TDgQP35nEdj8t3xL2fPPPa5w/NvHXfdH5qpFgtRo1oRATBImLr58CIqe9FDILFigmNB/dQipjXXu1u2zi2KbXrR3fsuv6pF97LaN/6PPTMOtSr+3yinsfF5+M9/PTzXx898c9vnF46HRcEpWoASfjy0AkxDQdCozWDFhNeWyTcG6tBQbJ1YHlr76ceumv3rT947URVl3UZJSLcdPF3+ejQnptfGv/z/lOLM3FHOaAUKmRIkPBlqyKtG6lFHERvZaVjtWsjPsnWwdIF6S/c8W7m2cdff/Ex1LN3Z+hqTax57F+/+OPYzJs7FASRKyfkSAUvoxH5amdELNaGn9cQCM+2yYHa84Pduw9+YusD1xT9uYx73rpPslCcu/Lg5OhXi9WCGxgPsiOI3yJIgIME5xolICgU3R29nLfpAmJenMVSDoMODCKIksbzBBQZ8Xti8dQ/MsXxcbegY/R1pj/33uw7V2nrg1KgJIC+/jC0eK2cO7CV7o4eFot5tPUBS2drgi99+g6uumQvW/ov4OSZ48wtTSNKsJ5DNJHCbYujdRmxGsRiMG5H5+Dbb0788u/O6NFHKety0lg/jLJRShIeDi6Xb7uML19zJ7fsuYuRgUtQIRYDPRsZWvNhKouKuNNNOrkJpRTWVaz70Hb23nk/V9/1IGtGdiKugyiFFU1VlpMzp0ZxAIyIsqHxGleNJLJ0tnSwfcNObKEFpxqnr3MDtRTtT63HkSjGCL7WLC1nsQhuvI2RS/cS79uK27+Zvh1XQjRKjUTjiALwgEBgwkRTomCVVvV09tIRSeFXLb6GheIcBoPneKRTGxBxEGsolpc4k59ElCWe6iXWPciS0ZQ9RVWX63QKgg1yPEBApBF9/S8UGIB1yQGibgvGQKmyzHTuOFY0LdE4axNprBFEFPOLs2RLsxgHEn0bibR34TuCjyE3PYH4PvWUdANnAgRsg29Uc+wK14kykBpExMFaIVuYY64wg4gl0ZYk0daNMRZrFadyJyn5i+A5dA9swUYjaMewXFli8eQRxAaVoRR1BOoU2LCem5coRVusnb6uAbQWrIGZ/EkK1Swilt6uNC3RdowWtLZML0xQtVXceAeJ9DloR9CeYmn2FKXZaZCwNJsoaORAKBgr2Xfobl9DV2sKrQVfW6ayR6jqMgpFOrUBBw9tLcuVEqdyxzFoOlK9tPX0U3UsvqvITR3BL+SDAAPksSEFQQ6sajS1PSKkk+uJunGsgWK5xHT+GFo0ES9Kf2oDImAtZIsBNVYJXf1DuG0d+I5QFZ/cicNYvxI2tUDajPv/KMCEDVJAFJ4bY31yEyIOxloWirNkitMIhvbWTro7+jBhAp7JT1KoZiESIbXhXGzERbuW5VKepcmjYGxdD1GCdZqTsKnD1Zq0QhGPtdHXtQGjBWsUM/njFKs5RCzd7b10tCQxxmKMYnphgoop4yWSdKWH8Gv8ZyYpz50O86shyytywIQIWDF1AAL+e0m09qC1xfctk9lxqiao577keiJuC74vVKplZnITaAxdPf20dK8N+HcUuffH0cWlusoGPYQ6AqEO2LMOENJdg0TdOMZAoVJgenECIxpXuaSTGwEHaxWLyzkyhSmsC10DwzjxNrQDVVNh8fi7iPbDWaGpLblNQhRof9BCa33dVQ4DySGQwMh84TTzpWmsGFqiraxNrA/4t4rM4jS58hx4Lon1mzERF9+D0tICxaljYMMBRUmdhP9Thg3lq8mlozyscbHGcGx+jKXKAiKarniKZFtvXYBmchMs+wWs60AkgvYcTATy7x+mEvJvVaMCHFYloamNUjR0oGKWefm937FQWKBYLnBw6kW0LWOxtERaibqtIC5VXebE/Dv4toKpwPhff0uumKFsKpz5z8uYUiHknnCeAFGsLEMRkdqsV1sGw9G5tzg2fyjsjBqDAYGp7DFGjx5gTftGJs68zfjsQYwYrLYsHH6D+SNvBUaNDjurhBoQoKCUQtxg6PA29l+O58SySqmGEtaaPRotjQ5W62a5coYnR3+M50QpmxK+LYelHGa6kcZEVGt2QWkFy/WgNZ5tG7wI77Lh24lHE2Mxr6Na8vNRpVQdqua6rfXxWtVou4TUJidpfEvEsnIIk3pQEnwZtyNRjfSvG1t74514wz2X0h7rGX379EtjC8uTOxqC0exA+LBqcgIh/F9hUJqwktXGUYijiA0Oj3XsumLUz84FY/n2zbewLX3dF/998tePZgoT8eD3QLMTBLNiHQVB1Nlurj6fZVwssfXnlFKfufn2/Ct/eOJPf3kCt/PwPkbSn+XGbecfHs8s2kJ19iMlfyEiYkCFANagDidhUdKU0c08r0aplk8SRD4wVOq87JrvbHn4tv2Roavts+NLQVp8+/ppwOPjm3u9n7721I0T83+7L1Ma37bs56JWdGBA1WaElQbqDqw2rkLUXA+3I1GNDQ6PtV906Q+H77/56dPPTWkxmkN7NzXmn29eN0080sNvxm7j2pGfrxlfOLAzW50cqchy0jqirBuol3Ug2AuNzwTrKqwLEl4bl6DUWluzkf6BsfZdV4yeePiezOAD+9G5OQ7t3cRZ61t784gI9107wXW7f0Xv2gv5oKttcDtD+/Yz8uRhnhfhwhcyK+7/D+7fQwT1keUrAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI2LTEyLTE1VDE2OjI3OjI0KzAwOjAwo3Go7QAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNi0xMi0xNVQxNjoyNzoyNCswMDowMNIsEFEAAAAodEVYdGRhdGU6dGltZXN0YW1wADIwMjYtMTItMTVUMTY6Mjc6MjQrMDA6MDCFOTGOAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAAABJRU5ErkJggg==" alt="" width="24" height="24"><span>ШТРИХ STUDIO · POLZA EDITION</span></div>
-      <div class="footer-note">Предварительная сборка · 2026 · Локальный редактор</div>
+      <div class="footer-note">1.5.3 Beta · 2026 · Локальный редактор</div>
       <div class="footer-links">
         <a href="https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases" target="_blank" rel="noopener">Релизы</a>
@@ -587,6 +685,8 @@
       </div>
     </div>
   </footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"850354c52aa4489fbe2aab7efa2c1124","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
