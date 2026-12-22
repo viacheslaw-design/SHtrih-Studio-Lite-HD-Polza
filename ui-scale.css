@@ -1,0 +1,200 @@
+/* UI & Accessibility 1.5.0. Only layout and typography use rem.
+   Document pixels, canvas bitmap, pointer coordinates and view.zoom remain independent.
+   Do not use CSS zoom or transform:scale on the editor/viewport. */
+:root {font-size:15px;--muted:#aab4c4;--side-width:26rem;--rail-width:4rem}
+:root[data-ui-scale="100"]{font-size:12px}
+:root[data-ui-scale="115"]{font-size:13.8px}
+:root[data-ui-scale="125"]{font-size:15px}
+:root[data-ui-scale="150"]{font-size:18px}
+button{min-height:2.35rem;padding:.42rem .72rem}
+input,select,textarea{padding:.45rem;line-height:1.35}
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:2.25rem}
+input[type=color]{width:2.65rem;height:2.4rem}
+svg{width:1.6rem;height:1.6rem;flex-shrink:0}
+h2,h3{font-size:1.15rem}
+.topbar{gap:1rem;padding:.55rem .8rem;min-height:3.8rem;max-height:30dvh}
+.brand{min-width:0;gap:.65rem;flex:0 0 auto}
+.brand-mark{width:2.5rem;height:2.5rem;font-size:2rem;flex-shrink:0}
+.brand b{font-size:1rem}
+.brand small{font-size:.79rem;letter-spacing:.07em}
+.main-actions{flex:1 1 auto;min-width:0;gap:.2rem;max-height:22dvh;overflow:auto;align-content:flex-start}
+.main-actions button{font-size:1rem;min-height:2.4rem;padding:.42rem .57rem}
+.main-actions .icon-text{font-size:1.6rem;padding:0 .45rem}
+.main-actions button.primary{margin-left:0}
+.ui-preferences-btn{display:flex;align-items:center;gap:.45rem;flex:0 0 auto;min-height:2.55rem;border-color:#4a5c77;background:#263449;color:#e8efff;font-size:.95rem}
+.ui-preferences-btn svg{width:1.25rem;height:1.25rem}
+#uiScaleValue{color:#a9c8ff;font-size:.9rem;font-variant-numeric:tabular-nums}
+.contextbar{gap:.55rem;padding:.38rem .75rem;min-height:2.9rem;max-height:24dvh;overflow:auto;align-content:flex-start}
+.contextbar label,.contextbar button,.contextbar .tool-name{font-size:.95rem}
+.contextbar input[type=number]{width:4.2rem;height:auto;min-height:2.2rem}
+.contextbar button{min-height:2.2rem;white-space:normal}
+.tool-description{font-size:.9rem;color:#c0c9d6}
+.tool-shortcut{font-size:.9rem}
+.workspace{grid-template-columns:var(--rail-width) minmax(0,1fr) min(var(--side-width),42vw);min-height:0}
+.sidebar{max-width:none;font-size:1rem}
+.tools{padding:.5rem .25rem;gap:.35rem;min-width:0}
+.tools .tool-group{gap:.35rem;width:100%;align-items:center}
+.tools button{width:3rem;height:3rem;flex-shrink:0;padding:.38rem}
+.tools button svg{width:1.65rem;height:1.65rem}
+.tool-label-toggle{font-size:.8rem;width:100%;min-height:2.3rem;padding:.2rem;white-space:normal;overflow-wrap:anywhere}
+@media(min-width:701px){
+  .tool-labels .workspace{grid-template-columns:min(11.6rem,24vw) minmax(0,1fr) min(var(--side-width),42vw)}
+  .tool-labels .tools{padding:.5rem .4rem}
+  .tool-labels .tools .tool-group{align-items:stretch}
+  .tool-labels .tools button[data-tool]{min-height:2.8rem;padding:.45rem;gap:.4rem;white-space:normal}
+  .tool-labels .tools button[data-tool] span{font-size:.92rem;overflow-wrap:anywhere}
+  .tool-labels .tool-group-label{font-size:.85rem;padding:.3rem .4rem}
+}
+.documentbar{gap:.6rem;padding:.3rem .65rem;min-height:2.65rem;flex-shrink:0}
+.documentbar input{font-size:1rem;min-width:0;max-width:17rem}
+.documentbar #documentSize,.local-badge{font-size:.85rem}
+#viewport{min-height:0}
+.empty-hint,.welcome-mode .empty-hint{width:min(30rem,calc(100% - 24px));max-width:calc(100% - 24px);max-height:calc(100% - 12px);overflow:auto;padding:1.35rem 1.5rem;gap:.7rem}
+.empty-hint strong{font-size:1.55rem;line-height:1.25}
+.empty-hint button{min-height:3rem;font-size:1rem;padding:.6rem;white-space:normal}
+.empty-hint p,.empty-hint ol{font-size:.95rem}
+.viewbar{padding:.35rem .6rem;min-height:2.7rem;flex-shrink:0;flex-wrap:wrap}
+.viewbar>div{min-width:0;flex-wrap:wrap}
+.viewbar button{min-height:2.2rem;font-size:.95rem;padding:.25rem .4rem}
+.viewbar #zoomValue{min-width:3.8rem}
+#pointerInfo{font-size:.86rem}
+.sidebar-tabs{padding:.6rem;gap:.4rem}
+.sidebar-tabs button{min-height:2.7rem;font-size:1rem;white-space:normal;min-width:0}
+.panel-heading{padding:.65rem .7rem .4rem;gap:.45rem;flex-wrap:wrap}
+.panel-heading h2,.ai-panel h2{font-size:1.2rem}
+.panel-heading>button{width:2.5rem;min-height:2.5rem}
+.layer-actions{padding:.3rem .55rem;gap:.25rem;flex-wrap:wrap}
+.layer-actions button,.button-row button{font-size:.9rem;min-height:2.4rem;padding:.35rem .45rem;white-space:normal;overflow-wrap:anywhere}
+.layer-actions>span{font-size:.83rem;white-space:normal}
+#layerList{max-height:20rem;padding:.25rem .4rem}
+.layer-row{grid-template-columns:2rem 2.7rem minmax(0,1fr) 2.1rem 2.1rem;gap:.25rem;min-height:3.9rem;padding:.3rem}
+.layer-row .layer-thumb{width:2.7rem;height:2.7rem}
+.layer-row button{min-width:0;min-height:2.3rem;padding:.15rem;font-size:.85rem}
+.layer-row button svg{width:1.35rem;height:1.35rem}
+.layer-title{font-size:1rem}
+.layer-title small{font-size:.85rem;color:#b0bed1}
+.properties,.ai-panel{padding:.7rem}
+.full-label,.two-col label{font-size:.95rem}
+.two-col{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+#adjustControls>label{grid-template-columns:minmax(5.4rem,auto) minmax(0,1fr) 2.7rem;font-size:.9rem;gap:.35rem}
+summary{font-size:1rem;min-height:2.6rem;padding:.55rem 0;line-height:1.35;overflow-wrap:anywhere}
+summary span{font-size:.86rem}
+.detail-body small,.inline-notice{font-size:.9rem}
+.statusbar{font-size:.85rem;gap:.25rem .65rem;padding:.3rem .65rem;align-items:center;max-height:18dvh;overflow:auto}
+.statusbar #status{flex:1 1 18rem;white-space:normal;overflow-wrap:anywhere}
+.statusbar>span:not(:first-child){white-space:normal;overflow-wrap:anywhere}
+.statusbar #draftState,.statusbar #downloadState{max-width:100%}
+.statusbar button,#projectSavedBtn{font-size:.86rem;min-height:2rem;white-space:normal}
+dialog{width:min(40rem,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 28px);padding:1.3rem}
+dialog h2{font-size:1.5rem;line-height:1.25}
+dialog h3{font-size:1.1rem}
+dialog p,dialog label{font-size:1rem}
+dialog button{min-height:2.6rem;white-space:normal;overflow-wrap:anywhere}
+dialog .dialog-actions{gap:.55rem}
+.help-dialog{width:min(52rem,calc(100vw - 28px))}
+#draftDialog{width:min(46rem,calc(100vw - 28px))}
+.ai-dialog{width:min(58rem,calc(100vw - 28px));max-width:calc(100vw - 28px);padding:1.15rem}
+.ai-mask-dialog{width:min(1160px,calc(100vw - 28px))}
+.ai-dialog h2{font-size:1.5rem}
+.ai-dialog textarea,.ai-dialog-body>p{font-size:1rem}
+.ai-panel h3,.ai-results h3{font-size:1.1rem}
+.ai-panel button,.ai-panel a.button{min-height:2.4rem;font-size:.95rem;white-space:normal;overflow-wrap:anywhere}
+.ai-field,.ai-task .ai-field>span,.ai-task textarea,.ai-task>summary{font-size:1rem}
+.ai-field>span,.ai-note,.ai-connection{color:var(--muted)}
+.ai-row{gap:.35rem}
+.ai-row>.ai-field{min-width:min(100%,7rem)}
+.ai-row>button{min-width:0}
+.ai-referral h4{font-size:1rem}
+.ai-referral p,.ai-referral .ai-referral-note{font-size:.9rem}
+.ai-panel .ai-referral-link{min-height:2.7rem;font-size:1rem}
+.ai-review-toolbar,.ai-review-editbar,.ai-review-split{max-height:25%;overflow:auto;padding:.4rem;gap:.3rem}
+.ai-review-toolbar button,.ai-review-editbar button{font-size:.9rem;min-height:2.2rem;white-space:normal}
+.ai-review-editbar input{width:4.2rem}
+.ai-input-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+#uiPreferencesDialog{width:min(37rem,calc(100vw - 24px))}
+.ui-scale-fieldset{margin:1rem 0;padding:.6rem;border:1px solid #475166;border-radius:7px;min-width:0}
+.ui-scale-fieldset legend{padding:0 .4rem;color:#d8e2f4}
+.ui-scale-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.ui-scale-options label{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.3rem;margin:0;padding:.6rem .2rem;min-height:2.75rem;background:#252a34;border:1px solid #414c60;border-radius:5px;color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}
+.ui-scale-options label:has(input:checked){border-color:#7ca9ff;background:#243d61}
+.ui-scale-options input{margin:0;accent-color:#4f8cff;width:1rem;height:1rem;flex-shrink:0}
+.ui-scale-preview{display:grid;gap:.4rem;padding:.85rem;background:#141922;border:1px solid #3a4659;border-radius:6px}
+.ui-scale-preview small{font-size:.88rem}
+#uiPreferencesStatus:empty{display:none}
+#uiPreferencesStatus{color:#e8c38b}
+@media(min-width:701px) and (max-width:1080px){
+ :root{--side-width:23rem}
+ .main-actions{flex-wrap:nowrap;overflow-x:auto}
+ .main-actions button{flex-shrink:0}
+ .ui-preferences-btn>span:first-of-type{display:none}
+ .layer-row{grid-template-columns:1.75rem 2.25rem minmax(0,1fr) 1.9rem 1.9rem;gap:.2rem}
+ .layer-row .layer-thumb{width:2.25rem;height:2.25rem}
+ #adjustControls>label{grid-template-columns:minmax(0,1fr) 2.7rem}
+ #adjustControls>label>span{grid-column:1/-1}
+}
+@media(max-width:700px){
+ body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+ .topbar{gap:.35rem;min-height:0;max-height:32dvh;flex-wrap:wrap;overflow:auto;padding:.35rem .5rem}
+ .brand{flex:1 1 0;width:auto;min-width:0;order:0}
+ .brand>span:last-child{display:block;min-width:0}
+ .brand b{white-space:nowrap;font-size:.9rem}
+ .brand small{display:block;margin:0;font-size:.75rem}
+ .brand-mark{width:2rem;height:2rem;font-size:1.5rem}
+ .ui-preferences-btn{order:1;padding:.3rem .5rem;min-height:44px}
+ .ui-preferences-btn>span:first-of-type{display:none}
+ .main-actions{order:2;flex:1 0 100%;width:100%;max-height:none;overflow-x:auto;flex-wrap:nowrap}
+ .main-actions button{min-height:44px;flex:0 0 auto;font-size:.95rem}
+ .main-actions #saveBtn,.main-actions #exportBtn{white-space:nowrap}
+ .workspace,.tool-labels .workspace{grid-template-columns:minmax(0,1fr)}
+ .contextbar{max-height:22dvh;min-height:0;padding:.3rem .5rem}
+ .tools{width:min(90vw,20rem)}
+ .tools .tool-group{align-items:stretch}
+ .tools button[data-tool],.tools .help-tool{width:100%;min-height:44px;height:auto}
+ .tools button[data-tool] span{font-size:1rem}
+ .tools button[data-tool] svg{width:1.65rem;height:1.65rem;flex-basis:1.65rem}
+ .viewbar button{min-height:44px;min-width:40px}
+ .mobile-nav button{font-size:1rem;min-height:46px}
+ .layer-row{grid-template-columns:44px 2.4rem minmax(0,1fr) 44px 44px}
+ .layer-row .layer-thumb{width:2.4rem;height:2.4rem}
+ .layer-row button{min-width:44px;min-height:44px}
+ .layer-actions button,.button-row button,.properties button,.ai-panel button{min-height:44px}
+ .documentbar input{max-width:none}
+ .statusbar{max-height:14dvh}
+ .empty-hint,.welcome-mode .empty-hint{padding:.7rem;gap:.4rem}
+ .empty-hint button{min-height:44px}
+ .ai-review-toolbar button,.ai-review-editbar button{min-height:36px}
+}
+@media(max-width:700px) and (orientation:landscape){
+ body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+ .topbar .main-actions{order:0;flex:1 1 0;width:auto}
+ .topbar .ui-preferences-btn{order:1}
+}
+@media(max-width:420px){
+ .ui-scale-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .topbar .brand b{white-space:normal}
+ .layer-row{gap:.15rem;grid-template-columns:44px 2rem minmax(0,1fr) 44px 44px}
+ .layer-row .layer-thumb{width:2rem;height:2rem}
+ .documentbar #documentSize{font-size:.8rem}
+}
+/* Compact rail: text labels must never be clipped by the icon-only width. */
+.tools .help-tool span{display:none}
+@media(min-width:701px){
+ .tool-labels .tools .help-tool{display:flex;width:100%;height:auto;min-height:2.8rem;gap:.4rem;justify-content:flex-start;white-space:normal}
+ .tool-labels .tools .help-tool span{display:inline;font-size:.92rem}
+}
+@media(max-width:700px){
+ body.welcome-mode{padding-bottom:env(safe-area-inset-bottom)}
+ .tools .help-tool{display:flex;justify-content:flex-start;gap:.55rem;padding:.5rem .8rem}
+ .tools .help-tool span{display:inline;font-size:1rem}
+}
+@media(max-width:700px) and (orientation:landscape){
+ .contextbar{flex-wrap:nowrap;max-height:14dvh;overflow:auto;align-items:center;align-content:center}
+ .contextbar>*{flex-shrink:0}
+ .contextbar .brush-options{flex-wrap:nowrap;max-width:none}
+ .contextbar .tool-description{flex:0 0 auto;min-width:0;max-width:none}
+ .statusbar{max-height:8dvh}
+ .documentbar{min-height:0;flex-wrap:nowrap;padding:.1rem .45rem}
+ .documentbar input{min-height:1.7rem!important;padding:.15rem .3rem}
+ .viewbar{min-height:0;padding:0 .3rem}
+ .viewbar button{min-height:36px}
+}

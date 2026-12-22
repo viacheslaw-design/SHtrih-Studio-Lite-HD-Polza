@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "SHtrih Studio Lite HD — Polza Edition",
+  "version": "1.5.2",
+  "description": "Локальный растровый редактор: 16 слоёв, точная ретушь и Nano Banana 3 через Polza.ai.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Открыть ШТРИХ Studio · Polza",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "open.js"
+  },
+  "host_permissions": [
+    "https://polza.ai/*",
+    "https://s3.polza.ai/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src https://polza.ai https://s3.polza.ai; worker-src 'self';"
+  },
+  "permissions": [
+    "identity"
+  ]
+}
