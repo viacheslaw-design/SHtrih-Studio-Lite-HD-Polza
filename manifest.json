@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SHtrih Studio Lite HD — Polza Edition",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Локальный растровый редактор: 16 слоёв, точная ретушь и Nano Banana 3 через Polza.ai.",
   "icons": {
     "16": "icons/icon-16.png",

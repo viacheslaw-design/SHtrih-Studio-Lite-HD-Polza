@@ -198,3 +198,27 @@ dialog .dialog-actions{gap:.55rem}
  .viewbar{min-height:0;padding:0 .3rem}
  .viewbar button{min-height:36px}
 }
+
+/* Canvas resize: compact live comparison, native keyboard-accessible anchors. */
+#canvasDialog{width:min(46rem,calc(100vw - 24px));}
+#canvasDialog h2{margin-bottom:.55rem;}
+#canvasDialog p{margin:.45rem 0;}
+#canvasDialog label{margin:.45rem 0;}
+#canvasDialog .two-col label{margin:0;}
+#canvasDialog .dialog-actions{margin-top:.75rem;}
+#canvasDialog .canvas-hint{font-size:.82rem;line-height:1.35;color:#b9c4d5;}
+#canvasAnchorWrap{margin:.55rem 0;padding:.35rem .5rem;border:1px solid #414a5a;border-radius:6px;color:#b9c4d5;min-width:0;}
+#canvasAnchorWrap legend{font-size:.85rem;padding:0 .3rem;}
+.canvas-anchor-layout{display:flex;align-items:center;gap:.7rem;}
+.canvas-anchors{display:grid;grid-template-columns:repeat(3,1.9rem);gap:3px;flex:none;}
+#canvasDialog .canvas-anchors label{margin:0;position:relative;display:block;}
+.canvas-anchors input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;}
+.canvas-anchors span{display:grid;place-items:center;height:1.9rem;background:#252a34;border:1px solid #454e60;border-radius:4px;color:#c6cfdf;pointer-events:none;}
+.canvas-anchors input:checked+span{background:#244779;border-color:#80adff;color:white;}
+.canvas-anchors input:focus-visible+span{outline:2px solid #91b6ff;outline-offset:2px;}
+.canvas-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.65rem;}
+.canvas-preview-label{font-size:.82rem;color:#c4cddd;margin-bottom:.3rem;}
+.canvas-preview-stage{height:clamp(75px,18vh,165px);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #394251;border-radius:5px;background:#10131a;}
+.canvas-preview-stage canvas{display:block;max-width:100%;max-height:100%;object-fit:contain;background:repeating-conic-gradient(#777d87 0% 25%,#535963 0% 50%) 0 0/14px 14px;box-shadow:0 0 0 1px #949ba6;}
+.canvas-warning{color:#f5ce95!important;background:#332a20;border:1px solid #765a36;border-radius:5px;padding:.45rem .6rem;font-size:.85rem!important;line-height:1.35;overflow-wrap:anywhere;}
+#canvasResizeWarning[data-error="true"]{color:#ffc3c1!important;border-color:#a45e5b;background:#372628;}

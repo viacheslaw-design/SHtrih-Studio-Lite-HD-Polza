@@ -1,4 +1,5 @@
 import * as C from './core.js';
+import {planCanvasResize, checkCanvasMasks, applyCanvasResize, renderCanvasPreview, outsideCanvas, defaultCanvasMode, activePhotoAvailable, photoPlacement} from './canvas-layout.js';
 import {mountUIPreferences} from './ui-preferences.js';
 import { encodeProject, decodeProject, importLegacy, LEGACY_WARNING } from './project.js';
 import { DraftStore } from './drafts.js';
@@ -44,6 +45,14 @@ let doc = C.createDocument(), revision = 0, manualRevision = 0, draftRevision = 
 // The untouched starter is never autosaved; explicit empty canvases are.
 let workspaceMode = 'welcome', documentOrigin = 'starter', firstImportAutoSizeEligible = true;
 let canvasDialogMode = 'resize', pickerReturnFocus = null, importingFirstPhoto = false;
+let canvasPreviewEpoch=0, canvasPreviewTimer=null, canvasPreviewRunning=false, canvasPreviewQueued=false, canvasDialogBase=null, canvasReadyEpoch=-1;
+const canvasModeHints={
+  fit:'Всё активное фото внутри холста, пропорции и поворот сохранены. Возможны прозрачные поля. Остальные слои не перемещаются.',
+  fill:'Активное фото закрывает холст геометрически, края могут быть обрезаны. Внутренняя прозрачность растра сохраняется. Остальные слои не перемещаются.',
+  preserve:'Размеры и масштаб слоёв сохраняются. Выберите, какая точка старого холста останется на месте.',
+  center:'Все слои сдвигаются вместе: центр границ видимых растров совмещается с центром нового холста. Масштаб не меняется.',
+  scale:'Весь прежний холст вместе с его слоями и полями пропорционально вписывается в новый. Уже выходящие за холст части могут остаться за ним.'
+};
 const history = new C.History();
 const projectSave = new SaveAcknowledgement(0);
 let draftScheduler, draftEpoch=0, draftLastTime=null, draftSnapshotError=null, draftTechnicalError='';
@@ -133,21 +142,74 @@ function showDialog(id) {
   d.addEventListener('close', () => { if (focus?.isConnected) focus.focus({preventScroll:true});refreshBrushCursor(); }, {once:true});
   d.showModal();refreshBrushCursor();
 }
+function readCanvasOptions(){return {mode:$('canvasPlacement').value,anchor:document.querySelector('input[name="canvasAnchor"]:checked')?.value||'tl'};}
+function cropNotice(layers){
+  if(!layers.length)return '';
+  const names=layers.slice(0,3).map(l=>`«${l.name}»`).join(', ')+(layers.length>3?` и ещё ${layers.length-3}`:'');
+  return `За границы холста выходят растры (${layers.length}): ${names}. Содержимое за границей не войдёт в экспорт. Проверяются геометрические границы, включая прозрачные поля. Растры в проекте сохраняются.`;
+}
+function clearCanvasPreview(id){const c=$(id);c.width=c.height=1;}
+function showCanvasPreview(id,source){const c=$(id);c.width=source.width;c.height=source.height;c.getContext('2d').drawImage(source,0,0);source.width=source.height=1;}
+function setCanvasWarning(message,error=false){const el=$('canvasResizeWarning');el.textContent=message;el.hidden=!message;el.dataset.error=String(error);}
+function invalidateCanvasPreview(){canvasPreviewEpoch++;canvasReadyEpoch=-1;clearTimeout(canvasPreviewTimer);canvasPreviewQueued=false;}
+function queueCanvasPreview(){
+  if(canvasDialogMode!=='resize'||!$('canvasDialog').open)return;
+  invalidateCanvasPreview();
+  const {mode}=readCanvasOptions();$('canvasAnchorWrap').hidden=mode!=='preserve';$('canvasPlacementHint').textContent=canvasModeHints[mode]||'';
+  $('canvasSubmit').disabled=true;$('canvasSubmit').textContent='Изменить холст';setCanvasWarning('');
+  $('canvasPreviewInfo').textContent='Обновление предпросмотра…';clearCanvasPreview('canvasAfter');
+  $('canvasAfterLabel').textContent='После';
+  canvasPreviewTimer=setTimeout(()=>{canvasPreviewQueued=true;void updateCanvasPreview();},100);
+}
+async function updateCanvasPreview(){
+  if(canvasPreviewRunning||!canvasPreviewQueued)return;
+  canvasPreviewRunning=true;canvasPreviewQueued=false;
+  const epoch=canvasPreviewEpoch,base=canvasDialogBase,w=Number($('canvasWidth').value),h=Number($('canvasHeight').value),options=readCanvasOptions();
+  const current=()=>epoch===canvasPreviewEpoch&&$('canvasDialog').open&&canvasDialogMode==='resize'&&doc===base;
+  try{
+    if(!current())return;
+    const plan=planCanvasResize(base,w,h,options);checkCanvasMasks(base,plan);
+    if(!current())return;
+    $('canvasBeforeLabel').textContent=`До · ${base.width} × ${base.height}`;$('canvasAfterLabel').textContent=`После · ${w} × ${h}`;
+    // The original preview is identical for all choices in this dialog.
+    if($('canvasBefore').dataset.ready!=='true'){
+      const before=await renderCanvasPreview(base,320,165,current);if(!before)return;
+      if(!current()){before.width=before.height=1;return;}
+      showCanvasPreview('canvasBefore',before);$('canvasBefore').dataset.ready='true';
+    }
+    const after=await renderCanvasPreview(plan.next,320,165,current);if(!after)return;
+    if(!current()){after.width=after.height=1;return;}
+    showCanvasPreview('canvasAfter',after);
+    const l=active(plan.next),number=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
+    $('canvasPreviewInfo').textContent=`Активный слой: масштаб ${number(l.scale*100)}%, центр ${number(l.x)} / ${number(l.y)} px. Предпросмотр уменьшен; исходные растры не меняются.`;
+    setCanvasWarning(cropNotice(plan.clipped));
+    $('canvasSubmit').textContent=plan.clipped.length?'Изменить с обрезкой':'Изменить холст';
+    $('canvasSubmit').disabled=!plan.changed;canvasReadyEpoch=epoch;
+    if(!plan.changed)$('canvasPreviewInfo').textContent+=' Нет изменений.';
+  }catch(e){if(current()){setCanvasWarning(errorMessage(e),true);$('canvasPreviewInfo').textContent='Изменение недоступно. Документ не изменён.';}}
+  finally{canvasPreviewRunning=false;if(canvasPreviewQueued)void updateCanvasPreview();}
+}
 function openCanvasDialog(mode='resize') {
-  canvasDialogMode=mode;
+  if(busy||stroke||review?.active||colorDocumentChange||!finishBrushColor())return;
+  invalidateCanvasPreview();canvasDialogMode=mode;canvasDialogBase=doc;
   const creating=mode==='create';
   $('canvasDialogTitle').textContent=creating?'Новый холст':'Изменить размер холста';
   $('canvasDialogDescription').textContent=creating
     ?'Будет создан прозрачный холст. Изображение можно добавить позже. Размер — от 1 до 4096 px по каждой стороне.'
-    :'Изменяется размер рабочего холста. Исходные растры сохраняются; проверьте размещение слоёв.';
+    :'Выберите размер и способ размещения. Сравните результат до применения; растры сохраняются.';
   $('canvasWidth').value=creating?1920:doc.width;
   $('canvasHeight').value=creating?1080:doc.height;
   $('canvasPreset').value=creating?'1920 × 1080':'custom';
   $('canvasPlacementWrap').hidden=creating;
   $('canvasFromPhoto').hidden=creating;
   $('canvasFromVisiblePhoto').hidden=creating;
-  $('canvasSubmit').textContent=creating?'Создать':'Изменить холст';
+  $('canvasPlacement').value=defaultCanvasMode(doc);
+  for(const opt of $('canvasPlacement').options)if(['fit','fill'].includes(opt.value))opt.disabled=!activePhotoAvailable(doc);
+  document.querySelector('input[name="canvasAnchor"][value="tl"]').checked=true;
+  $('canvasBefore').dataset.ready='false';clearCanvasPreview('canvasBefore');clearCanvasPreview('canvasAfter');setCanvasWarning('');
+  $('canvasSubmit').textContent=creating?'Создать':'Изменить холст';$('canvasSubmit').disabled=!creating;
   showDialog('canvasDialog');
+  if(!creating)queueCanvasPreview();
 }
 async function createEmptyCanvas(width,height) {
   if(busy||stroke||colorDocumentChange)return false;
@@ -263,7 +325,7 @@ function updateEnabled() {
   // Busy/stroke events are queued; a different document or AI review rejects
   // them instead. A focused field must also be restored on every rejection.
   $('color').disabled = colorDocumentChange || !!review?.active;
-  const ordinary = ['newBtn','openBtn','saveBtn','importBtn','canvasBtn','canvasFromPhoto','canvasFromVisiblePhoto','exportBtn','emptyImportBtn','emptyCanvasBtn','emptyOpenProjectBtn','retryDraftBtn','draftDecisionBtn','addLayer','showAll','onlyActive','layerName','projectName','layerOpacity','layerBlend','layerX','layerY','layerScale','layerRotation','flipX','flipY','centerLayer','fitLayer','fitCanvasToPhoto','trimPhotoCanvas','duplicateLayer','deleteLayer','mergeLayer','layerUp','layerDown','applyAdjust','resetAdjust','clearBtn','maskFromSelection','invertMask','clearMask','cropBtn','cutoutBtn','selectionPngBtn','deselectBtn','zoomIn','zoomOut','zoomValue','fitBtn','oneToOne','helpBtn','settingsBtn','aiBtn','uiPreferencesBtn'];
+  const ordinary = ['newBtn','openBtn','saveBtn','importBtn','canvasBtn','canvasFromPhoto','canvasFromVisiblePhoto','exportBtn','emptyImportBtn','emptyCanvasBtn','emptyOpenProjectBtn','retryDraftBtn','draftDecisionBtn','addLayer','showAll','onlyActive','layerName','projectName','layerOpacity','layerBlend','layerX','layerY','layerScale','layerRotation','flipX','flipY','centerLayer','fitLayer','fillLayer','fitCanvasToPhoto','trimPhotoCanvas','duplicateLayer','deleteLayer','mergeLayer','layerUp','layerDown','applyAdjust','resetAdjust','clearBtn','maskFromSelection','invertMask','clearMask','cropBtn','cutoutBtn','selectionPngBtn','deselectBtn','zoomIn','zoomOut','zoomValue','fitBtn','oneToOne','helpBtn','settingsBtn','aiBtn','uiPreferencesBtn'];
   for (const id of ordinary) $(id).disabled = blocking;
   $('retryDraftBtn').disabled=blocking||draftSaving;$('draftDecisionBtn').disabled=blocking;
   setDisabled('undoBtn',blocking || !history.canUndo); setDisabled('redoBtn',blocking || !history.canRedo);
@@ -271,7 +333,8 @@ function updateEnabled() {
   $('redoBtn').title = history.canRedo ? `Повторить: ${history.redoLabel}` : 'Нет повторяемых действий';
   if (!layer) return;
   setDisabled('addLayer',blocking || doc.layers.length>=C.LIMITS.layers,'Достигнут лимит 16 слоёв. Удалите или объедините слои.');
-  for (const id of ['layerName','layerOpacity','layerBlend','layerX','layerY','layerScale','layerRotation','flipX','flipY','centerLayer','fitLayer','fitCanvasToPhoto','duplicateLayer','applyAdjust','resetAdjust']) setDisabled(id,blocking || layer.locked,'Слой заблокирован.');
+  for (const id of ['layerName','layerOpacity','layerBlend','layerX','layerY','layerScale','layerRotation','flipX','flipY','centerLayer','fitLayer','fillLayer','fitCanvasToPhoto','duplicateLayer','applyAdjust','resetAdjust']) setDisabled(id,blocking || layer.locked,'Слой заблокирован.');
+  setDisabled('fillLayer',blocking || layer.locked || !layer.visible || !layer.raster,'Выберите видимый незаблокированный слой с растром.');
   for(const id of ['fitCanvasToPhoto','canvasFromPhoto','trimPhotoCanvas','canvasFromVisiblePhoto'])setDisabled(id,blocking || review?.active || layer.locked || !layer.visible || !layer.raster,'Выберите видимую незаблокированную фотографию с растром.');
   for (const [field] of adjustmentFields) $(`adjust-${field}`).disabled = blocking || layer.locked || !layer.raster;
   const index = doc.layers.findIndex(l=>l.id===layer.id);
@@ -679,7 +742,7 @@ async function saveProject() {
   try {const blob=await encodeProject(snapshot);download(blob,`${snapshot.name}.shtrih-lite`);projectSave.initiated(savedRevision,`${snapshot.name}.shtrih-lite`);const version=new TextDecoder().decode(await blob.slice(0,8).arrayBuffer()).endsWith('2')?(snapshot.layers.some(l=>l.original&&l.blobMatchesRaster===false)?'v2 (текущий растр и оригинал сохранены отдельно; открывайте в этой сборке)':'v2 (нужна версия приложения 1.4.0+)'):'v1';status(`Скачивание начато — проверьте файл проекта ${version}. После проверки подтвердите получение.`);}
   catch(e){status(errorMessage(e),'error');}finally{setBusy(false);updateDraftLabel();}
 }
-function openExport() {$('exportName').value=doc.name;$('exportDescription').textContent=`Полный размер ${doc.width} × ${doc.height} px. Видимых слоёв: ${doc.layers.filter(l=>l.visible).length}.`;showDialog('exportDialog');}
+function openExport() {$('exportName').value=doc.name;$('exportDescription').textContent=`Полный размер ${doc.width} × ${doc.height} px. Видимых слоёв: ${doc.layers.filter(l=>l.visible).length}.`;const warning=cropNotice(outsideCanvas(doc));$('exportCropWarning').hidden=!warning;$('exportCropWarning').textContent=warning;$('exportSubmit').textContent=warning?'Экспортировать с обрезкой':'Экспортировать изображение';showDialog('exportDialog');}
 async function exportComposition() {
   if(busy||stroke||colorDocumentChange||!finishBrushColor())return;$('exportDialog').close();setBusy(true,'Экспорт в полном разрешении…');
   let canvas;
@@ -785,18 +848,16 @@ async function trimCanvasToActivePhoto({diagnostic=''}={}){
   }
 }
 
-async function resizeCanvas(width,height,placement='preserve',crop=null) {
-  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>4096||height>4096){status('Размеры холста должны быть целыми числами от 1 до 4096.','error');return;}
-  const oldW=doc.width,oldH=doc.height,count=doc.layers.filter(l=>l.mask).length;
-  if(width*height*count>33554432){status('Новый размер превысит общий бюджет масок. Сначала очистите ненужные маски.','error');return;}
-  const changedCanvas=await transaction(crop?'Обрезка холста':'Размер холста',async next=>{
-    if(placement==='scale'&&next.layers.some(l=>l.locked))throw new Error('Для масштабирования размещения сначала разблокируйте слои.');
-    const factor=placement==='scale'?Math.min(width/oldW,height/oldH):1,dx=crop?-crop.x:placement==='scale'?(width-oldW*factor)/2:0,dy=crop?-crop.y:placement==='scale'?(height-oldH*factor)/2:0;
-    const matrix=new DOMMatrix().translate(dx,dy).scale(factor);
-    for(const l of next.layers){l.x=l.x*factor+dx;l.y=l.y*factor+dy;l.scale*=factor;if(l.mask)l.mask=await C.transformMaskSafe(l.mask,oldW,oldH,matrix,width,height);}
-    next.width=width;next.height=height;
+async function resizeCanvas(width,height,placement='preserve',crop=null,anchor='tl') {
+  const options={mode:placement,crop,anchor};
+  try{
+    const plan=planCanvasResize(doc,width,height,options);if(!plan.changed)return false;
+  }catch(e){status(errorMessage(e),'error');return false;}
+  const changedCanvas=await transaction(crop?'Обрезка холста':'Размер холста',async (next,{signal})=>{
+    const result=await applyCanvasResize(next,width,height,options,signal);Object.assign(next,result.next);
   },{estimate:doc.layers.reduce((n,l)=>n+(l.mask?.byteLength||0),0)});
-  if(changedCanvas){selection=null;fitView();safeRefresh();}
+  if(changedCanvas){selection=null;fitView();safeRefresh();const warning=cropNotice(outsideCanvas(doc));if(warning)status(`Холст ${width} × ${height} px. ${warning}`,'warning');}
+  return changedCanvas;
 }
 async function maskAction(action) {
   return transaction('Изменение маски',next=>{
@@ -971,7 +1032,7 @@ function wireUI() {
   $('layerOpacity').addEventListener('change',()=>transaction('Непрозрачность слоя',next=>{editable(active(next),true).opacity=Math.max(0,Math.min(1,Number($('layerOpacity').value)/100));}));
   $('layerBlend').addEventListener('change',()=>transaction('Смешивание слоя',next=>{editable(active(next),true).blend=$('layerBlend').value;}));
   for(const [id,field,factor] of [['layerX','x',1],['layerY','y',1],['layerScale','scale',.01],['layerRotation','rotation',1]])$(id).addEventListener('change',()=>geometryChange({[field]:Number($(id).value)*factor}));
-  $('flipX').onclick=()=>geometryChange({flipX:!active().flipX});$('flipY').onclick=()=>geometryChange({flipY:!active().flipY});$('centerLayer').onclick=()=>geometryChange({x:doc.width/2,y:doc.height/2});$('fitLayer').onclick=()=>geometryChange({x:doc.width/2,y:doc.height/2,scale:Math.min(doc.width/active().width,doc.height/active().height),rotation:0});
+  $('flipX').onclick=()=>geometryChange({flipX:!active().flipX});$('flipY').onclick=()=>geometryChange({flipY:!active().flipY});$('centerLayer').onclick=()=>geometryChange({x:doc.width/2,y:doc.height/2});$('fitLayer').onclick=()=>geometryChange(photoPlacement(active(),doc.width,doc.height,'fit'));$('fillLayer').onclick=async()=>{const base=doc,rev=revision;if(!await ask('Заполнить холст выбранным слоем? Пропорции и поворот сохранятся, края могут выйти за границы экспорта. Растр не изменится.','Заполнить холст','Заполнить'))return;if(base!==doc||rev!==revision)return;void geometryChange(photoPlacement(active(),doc.width,doc.height,'fill'));};
   for(const [field,label,min,max] of adjustmentFields){const wrap=document.createElement('label'),title=document.createElement('span'),range=document.createElement('input'),out=document.createElement('output');title.textContent=label;range.type='range';range.id=`adjust-${field}`;range.min=min;range.max=max;range.step=1;range.value=C.DEFAULT_ADJUST[field];range.setAttribute('aria-label',label);out.id=`adjust-value-${field}`;out.htmlFor=range.id;out.textContent=range.value;wrap.append(title,range,out);$('adjustControls').append(wrap);range.addEventListener('input',()=>{out.textContent=range.value;});range.addEventListener('change',()=>transaction('Коррекция фотографии',next=>{const l=editable(active(next),true);l.adjust={...l.adjust,[field]:Number(range.value)};}));}
   $('resetAdjust').onclick=()=>transaction('Сброс коррекции',next=>{editable(active(next),true).adjust={...C.DEFAULT_ADJUST};});
   $('applyAdjust').title='Зафиксировать коррекцию в пикселях; отмена восстановит исходный растр';$('applyAdjust').onclick=()=>transaction('Фиксация коррекции',async next=>{const l=editable(active(next),true);if(!l.raster)return false;l.raster=C.cloneCanvas(await C.getAdjustedRaster(l));l.original=null;l.adjust={...C.DEFAULT_ADJUST};},{estimate:layerBytes(active())});
@@ -980,8 +1041,11 @@ function wireUI() {
   $('cutoutBtn').onclick=cutoutSelection;$('selectionPngBtn').onclick=exportSelection;
   $('cropBtn').onclick=async()=>{const sel=selection,b=selectionBounds(sel),rev=revision;if(!b?.width||!b?.height)return;if(await ask(`Кадрировать холст до ${b.width} × ${b.height} px по прямоугольным границам выделения? Пиксели вне контура лассо, но внутри прямоугольника останутся видимыми. Исходные растры сохраняются; маски переходят в новые координаты.`,'Кадрирование холста','Кадрировать')){if(revision!==rev||selection!==sel){status('Проект или выделение изменились. Повторите действие.','warning');return;}resizeCanvas(b.width,b.height,'preserve',b);}};
   $('canvasBtn').onclick=()=>openCanvasDialog('resize');$('canvasFromPhoto').onclick=()=>{$('canvasDialog').close();fitCanvasToActivePhoto();};$('canvasFromVisiblePhoto').onclick=()=>{$('canvasDialog').close();trimCanvasToActivePhoto();};
-  $('canvasPreset').onchange=()=>{const m=$('canvasPreset').value.match(/(\d+)\D+(\d+)/);if(m){$('canvasWidth').value=m[1];$('canvasHeight').value=m[2];}};
-  $('canvasForm').onsubmit=e=>{e.preventDefault();const w=Number($('canvasWidth').value),h=Number($('canvasHeight').value),p=$('canvasPlacement').value,mode=canvasDialogMode;$('canvasDialog').close();if(mode==='create')void createEmptyCanvas(w,h);else void resizeCanvas(w,h,p);};
+  $('canvasPreset').onchange=()=>{const m=$('canvasPreset').value.match(/(\d+)\D+(\d+)/);if(m){$('canvasWidth').value=m[1];$('canvasHeight').value=m[2];}queueCanvasPreview();};
+  for(const id of ['canvasWidth','canvasHeight'])$(id).oninput=()=>{$('canvasPreset').value='custom';queueCanvasPreview();};
+  $('canvasPlacement').onchange=queueCanvasPreview;for(const radio of document.querySelectorAll('input[name="canvasAnchor"]'))radio.onchange=queueCanvasPreview;
+  $('canvasDialog').addEventListener('close',()=>{if(!$('canvasDialog').open){invalidateCanvasPreview();canvasDialogBase=null;clearCanvasPreview('canvasBefore');clearCanvasPreview('canvasAfter');}});
+  $('canvasForm').onsubmit=e=>{e.preventDefault();const w=Number($('canvasWidth').value),h=Number($('canvasHeight').value),options=readCanvasOptions(),mode=canvasDialogMode;if(mode==='resize'&&(canvasReadyEpoch!==canvasPreviewEpoch||doc!==canvasDialogBase||$('canvasSubmit').disabled))return;$('canvasDialog').close();if(mode==='create')void createEmptyCanvas(w,h);else void resizeCanvas(w,h,options.mode,null,options.anchor);};
   $('exportForm').onsubmit=e=>{e.preventDefault();exportComposition();};
   $('fitBtn').onclick=()=>review?.active?review.fit():fitView();$('oneToOne').onclick=$('zoomValue').onclick=()=>{if(review?.active){review.oneToOne();return;}const r=viewport.getBoundingClientRect();zoomAt(1/view.zoom,r.width/2,r.height/2);};
   $('zoomIn').onclick=()=>{if(review?.active){review.zoom(1.25);return;}const r=viewport.getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2);};$('zoomOut').onclick=()=>{if(review?.active){review.zoom(.8);return;}const r=viewport.getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2);};
