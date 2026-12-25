@@ -1,6 +1,5 @@
 from pathlib import Path
 import hashlib
-import shutil
 from playwright.sync_api import sync_playwright
 p=Path(__file__).resolve().parents[1]
 sources={f.name:f.read_text() for f in p.glob('*.js')}
@@ -10,8 +9,8 @@ sources['ai.js']=sources['ai.js'].replace('  refresh();\n  return {refresh', '''
   window.testResults=async (n,target=false)=>{const d=getDocument(),context={revision:getRevision(),targetId:target?d.activeId:null,w:d.width,h:d.height,mode:target?'edit':'generate',source:target?makeCanvas(d.width,d.height):null,mask:null,feather:0};const packet=makeFilePacket([],context);for(let i=0;i<n;i++){const c=makeCanvas(128,128),ctx=c.getContext('2d');ctx.fillStyle=i?'#4488cc':'#aa8844';ctx.fillRect(0,0,128,128);const blob=await canvasBlob(c);packet.results.push({blob,canvas:c,thumbnail:drawThumbnail(c),width:128,height:128,mime:'image/png',previewPixels:16384,hash:'fixture'+i,validated:true,downloadState:'unsaved',applied:false});}packet.stats.returned=n;packet.cost=3;await acceptIncoming(packet,{isCurrent:()=>true});};
   return {refresh''')
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'],timeout=10000)
-    page=b.new_page(viewport={'width':1100,'height':1000}); page.on('pageerror',lambda e:print('PAGEERR',e,flush=True))
+    b=pw.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'],timeout=10000)
+    page=b.new_page(viewport={'width':1100,'height':1000}); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.set_content('<html><head></head><body style="display:flex;flex-direction:row"><main id="host" style="flex:1;position:relative;background:#111"></main><aside id="panel" style="width:420px;overflow:auto"></aside></body></html>')
     page.expose_function('testDigest',lambda values:list(hashlib.sha256(bytes(values)).digest()))
     page.evaluate("if(!crypto.subtle) Object.defineProperty(crypto,'subtle',{value:{digest:async(algorithm,buffer)=>new Uint8Array(await window.testDigest(Array.from(new Uint8Array(buffer)))).buffer}})")
@@ -25,4 +24,5 @@ with sync_playwright() as pw:
     page.locator('#aiResultMore>summary').click();page.locator('#aiCloseResults').click();page.wait_for_function('document.querySelector("#aiResults").hidden');assert page.locator('#aiTask').evaluate('(el)=>el.open');print('PASS close and return to task')
     page.evaluate('testResults(2)');page.wait_for_selector('#aiVariant2',state='visible',timeout=10000);assert page.locator('#aiResults').inner_text().find('Вариант 1 из 2')>=0;page.locator('#aiVariant2').click();page.wait_for_function('document.querySelector("#aiResults").innerText.includes("Вариант 2 из 2")');print('PASS multiple results have real count and selection')
     page.locator('#aiResultMore>summary').click();page.locator('#aiCloseResults').click();page.wait_for_function('document.querySelector("#aiResults").hidden');page.evaluate('testResults(1,true)');page.wait_for_selector('#aiReplace',state='visible');assert page.locator('#aiPrimaryAction #aiReplace').is_visible();assert not page.locator('#aiAdd').is_visible();print('PASS context-aware edit prioritizes applying with source preservation')
+    assert not errors, errors
     b.close()

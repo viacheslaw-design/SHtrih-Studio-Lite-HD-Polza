@@ -5,3 +5,10 @@ node_modules/
 *.key
 .DS_Store
 Thumbs.db
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.shtrih-lite
+*.crx

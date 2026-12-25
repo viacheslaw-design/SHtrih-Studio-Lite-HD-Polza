@@ -2,7 +2,7 @@
 Test-only hooks inject a document and capture downloaded bytes; no production hooks.
 """
 from pathlib import Path
-import re, shutil, sys, io, hashlib
+import re, sys, io, hashlib
 from PIL import Image
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ window.canvasFixture = {
 html=re.sub(r'<script\b[^>]*>.*?</script>','',(root/'editor.html').read_text(),flags=re.S)
 html=re.sub(r'<link\b[^>]*>','',html)
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'],timeout=10000)
+    b=pw.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'],timeout=10000)
     page=b.new_page(viewport={'width':1440,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.set_content(html)
     page.expose_function("testDigest",lambda values:list(hashlib.sha256(bytes(values)).digest()))
