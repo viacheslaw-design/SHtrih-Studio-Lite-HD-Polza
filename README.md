@@ -4,11 +4,11 @@
 
 Для обычной работы интернет и аккаунт не нужны. Генерация и обработка изображений через Polza.ai подключаются отдельно и могут быть платными.
 
-[Сайт](https://viacheslaw-design.github.io/SHtrih-Studio-Lite-HD-Polza/) · [Все релизы](https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases) · [Руководство и настройка AI](docs/guide.md) · [Разработка](CONTRIBUTING.md)
+[Сайт](https://viacheslaw-design.github.io/SHtrih-Studio-Lite-HD-Polza/) · [Все релизы](https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases) · [Руководство и настройка AI](docs/guide.md) · [Разработка](CONTRIBUTING.md) · [Лицензия](LICENSE.md)
 
-## Установка 1.5.3 Beta
+## Установка 1.5.3 Beta — Build 2
 
-1. [Скачайте ZIP расширения](https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases/download/v1.5.3/SHtrih-Studio-Lite-HD-Polza-v1.5.3-Beta.zip) и распакуйте в постоянную папку. Для установки из исходников подойдёт корень этого репозитория.
+1. [Скачайте ZIP расширения](https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/releases/download/v1.5.3-build.2/SHtrih-Studio-Lite-HD-Polza-v1.5.3-extension.zip) и распакуйте в постоянную папку. Для установки из исходников подойдёт корень этого репозитория.
 2. Откройте `chrome://extensions` (Chrome), `edge://extensions` (Edge) или `brave://extensions` (Brave).
 3. Включите режим разработчика и нажмите «Загрузить распакованное расширение».
 4. Выберите папку, в которой непосредственно расположен `manifest.json`.
@@ -41,4 +41,15 @@ Node.js и npm для работы редактора не требуются. �
 - [Отчёт о тестировании версии 1.5.3](TEST_REPORT.md)
 - [Сообщить об ошибке](https://github.com/viacheslaw-design/SHtrih-Studio-Lite-HD-Polza/issues/new/choose)
 
-Лицензия на распространение исходного кода в репозитории не указана.
+## Лицензия и авторские права
+
+ШТРИХ Studio Lite HD · Polza Edition распространяется на условиях **Proprietary Freeware License 1.0**.
+
+- Бесплатное личное, образовательное и коммерческое использование редактора.
+- Исключительные права на программный продукт сохраняются за правообладателем.
+- Перепродажа и несанкционированное распространение программы запрещены.
+- AI-услуги Polza.ai оплачиваются отдельно согласно условиям сервиса.
+
+[Полный текст лицензии на русском и английском языках](LICENSE.md).
+
+Copyright © 2026. Все права защищены. All rights reserved.
