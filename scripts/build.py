@@ -20,7 +20,7 @@ def require(condition, message):
 
 
 def collect(manifest):
-    files = {"manifest.json", "editor.html", manifest["background"]["service_worker"]}
+    files = {"manifest.json", "editor.html", "LICENSE.md", manifest["background"]["service_worker"]}
     files.update(manifest["icons"].values())
     files.update(manifest["action"]["default_icon"].values())
     files.update(re.findall(r'<(?:script|link)\b[^>]*?(?:src|href)="([^"]+)"', read("editor.html")))
@@ -28,7 +28,7 @@ def collect(manifest):
     while pending:
         name = pending.pop()
         source = ROOT / name
-        require(re.fullmatch(r'(?:[\w-]+\.(?:js|css)|icons/icon-\d+\.png|manifest\.json|editor\.html)', name)
+        require(re.fullmatch(r'(?:[\w-]+\.(?:js|css)|icons/icon-\d+\.png|manifest\.json|editor\.html|LICENSE\.md)', name)
                 and source.is_file() and source.resolve() == source, f"Invalid or missing asset: {name}")
         if name.endswith(".js"):
             subprocess.run(["node", "--check", str(source)], check=True)
